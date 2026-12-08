@@ -1,5 +1,5 @@
 import java.util.ArrayList;
-// import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 
 public class League {
     private League league;
@@ -20,17 +20,27 @@ public class League {
         return league;
     }
 
-    public Team createTeam(String name, String color) {
-        Team team = new Team(color);
+    public Team createTeam(String name) {
+        Team team = new Team(name);
+
+        boolean hasDuplicateTeam = teams.stream().anyMatch(t -> t.getName().equalsIgnoreCase(name));
+        if (hasDuplicateTeam) throw new IllegalArgumentException("Team already exists");
         teams.add(team);
 
         return team;
     }
 
-    // prefer factory, maybe.
-    // public Game createGame(LocalDateTime date, String location, Team home, Team away, int targetScore) {
-        
-    // }
+    public Game createGame(LocalDateTime date, String location, Team home, Team away, int targetScore) {
+        if (home.equals(away)) throw new IllegalArgumentException("Duplicate home and away teams not allowed. Provided: " + home.getName());
+
+        Game game = new Game(date, location, home, away, targetScore);
+        games.add(game);
+        return game;
+    }
+
+    public Game createGame(LocalDateTime date, String location, Team home, Team away) {
+        return createGame(date, location, home, away, 15);
+    }
 
     // TODO: add sort by date
     public ArrayList<Game> getGames() {

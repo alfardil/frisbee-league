@@ -2,20 +2,22 @@ import java.util.ArrayList;
 
 public class Team {
     private ArrayList<Player> players;
-    private String color;
+    private String name;
     private final int MAX_PLAYERS_PER_TEAM = 20;
     
-    public Team(String color) {
+    public Team(String name) {
         this.players = new ArrayList<Player>(MAX_PLAYERS_PER_TEAM);
-        this.color = color;
+
+        if (name.length() == 0) throw new IllegalArgumentException("Name cannot be empty.");
+        this.name = name;
     }
     
-    public String getColor() {
-        return color;
+    public String getName() {
+        return name;
     }
 
-    public void setColor(String color) {
-        this.color = color;
+    public void setName(String name) {
+        this.name = name;
     }
 
     private boolean hasDuplicateJerseyNumber(int jerseyNumber) {
@@ -51,5 +53,15 @@ public class Team {
 
     public ArrayList<Player> getPlayers() {
         return players;
+    }
+
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+
+        if (obj.getClass() != this.getClass()) return false;
+        
+        final Team other = (Team) obj;
+
+        return other.name.equalsIgnoreCase(this.name);
     }
 }
