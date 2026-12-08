@@ -2,10 +2,20 @@ import java.util.ArrayList;
 
 public class Team {
     private ArrayList<Player> players;
+    private String color;
     private final int MAX_PLAYERS_PER_TEAM = 20;
-
-    public Team() {
+    
+    public Team(String color) {
         this.players = new ArrayList<Player>(MAX_PLAYERS_PER_TEAM);
+        this.color = color;
+    }
+    
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
     private boolean hasDuplicateJerseyNumber(int jerseyNumber) {
