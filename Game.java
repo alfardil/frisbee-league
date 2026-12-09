@@ -1,5 +1,7 @@
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Objects;
 
 public class Game {
     private LocalDateTime date;
@@ -197,5 +199,13 @@ public class Game {
                this.away.equals(other.away) && 
                this.location.equalsIgnoreCase(other.location) &&
                this.date.equals(other.getDate());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(home.getName().toLowerCase(Locale.ROOT),
+                            away.getName().toLowerCase(Locale.ROOT),
+                            location.toLowerCase(Locale.ROOT),
+                            date);
     }
 }
