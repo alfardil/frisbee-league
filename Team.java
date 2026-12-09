@@ -36,12 +36,14 @@ public class Team {
         losses.add(game);
     }
 
-
-    public int getPointDiff() {
+    public ArrayList<Game> getAllGames() {
         ArrayList<Game> allGames = new ArrayList<Game>(wins);
         allGames.addAll(losses);
+        return allGames;
+    }
 
-        return allGames.stream().mapToInt(game -> {
+    public int getPointDiff() {
+        return this.getAllGames().stream().mapToInt(game -> {
             Team myTeam = game.getHome(), other = game.getAway();
 
             if (other.equals(this)) {

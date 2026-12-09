@@ -21,6 +21,8 @@ public class Block extends GameEvent {
 
     @Override
     public void applyTo(StatLine statLine) {
-        statLine.addBlock();
+        if (statLine.isFor(defender)) {
+            statLine.addBlock();
+        }
     }
 }

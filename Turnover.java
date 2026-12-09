@@ -21,6 +21,8 @@ public class Turnover extends GameEvent {
 
     @Override
     public void applyTo(StatLine statLine) {
-        statLine.addTurnover();
+        if (statLine.isFor(player)) {
+            statLine.addTurnover();
+        }
     }
 }

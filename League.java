@@ -1,7 +1,9 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public class League {
@@ -68,5 +70,44 @@ public class League {
 
     public ArrayList<Team> getTeams() {
         return teams;
+    }
+
+    public boolean playerIsInTeam(Team team, Player player) {
+        return team.getPlayers().stream().anyMatch(member -> member.equals(player));
+    }
+
+    // aggregates a player's StatLine across all games
+    public StatLine getSeasonStats(Team team, Player player) {
+        // return null if player DNE in a given team, but might want to change the response to give user a clearer message
+        if (!playerIsInTeam(team, player)) return null;
+
+        StatLine statLine = new StatLine(player);
+
+        for (Game game : team.getAllGames()) {
+            for (GameEvent event : game.getGameEvents()) {
+                event.applyTo(statLine);
+            }
+        }
+
+        return statLine;
+    }
+
+    // maps each game the player appeared in to their StatLine.
+    Map<Game, StatLine> getGameByGameStats(Team team, Player player) {
+        if (!playerIsInTeam(team, player)) return null;
+
+        HashMap<Game, StatLine> map = new HashMap<Game, StatLine>();
+
+        for (Game game : team.getAllGames()) {
+            StatLine statLine = new StatLine(player);
+
+            for (GameEvent event : game.getGameEvents()) {
+                event.applyTo(statLine);
+            }
+
+            map.put(game, statLine);
+        }
+
+        return map;
     }
 }

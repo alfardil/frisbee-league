@@ -44,6 +44,10 @@ public class Game {
         return away;
     }
 
+    public ArrayList<GameEvent> getGameEvents() {
+        return gameEvents;
+    }
+
     public void updateGameState() {
         for (GameObserver o : observers) {
             o.update(this);
