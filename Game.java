@@ -177,22 +177,12 @@ public class Game {
         this.gameStatus = GameStatus.IN_PROGRESS;
         this.isManualEnd = false;
 
-        if (isManualEnd) {
-            Team winner = getScore(home) > getScore(away) ? home : away;
-            Team loser = winner.equals(home) ? away : home;
-
-            winner.addWin(this);
-            loser.addLoss(this);
+        if (hasWinner() || (wasManualEnd && homeScore != awayScore)) {
+            endGame();
         } else {
-            
-    
-            if (hasWinner()) {
-                endGame();
-            } else {
-                updateGameState();
-            }
+            updateGameState();
         }
-
+        
         return prevEvent;
     }
 
