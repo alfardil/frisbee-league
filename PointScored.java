@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class PointScored extends GameEvent {
     private Team team;
     private Player scorer;
@@ -9,22 +11,18 @@ public class PointScored extends GameEvent {
         this.scorer = scorer;
         this.assister = assister;
     }
-    
-    public Player getAssister() {
-        return assister;
-    }
 
-    public Player getScorer() {
-        return scorer;
-    }
-
-    public Team getTeam() {
-        return team;
+    @Override
+    List<Player> getInvolvedPlayers() {
+        return List.of(scorer, assister);
     }
 
     @Override
     void applyTo(StatLine statLine) {
-        statLine.addGoal();
-        statLine.addAssist();
+        if (statLine.isFor(assister)) {
+            statLine.addAssist();
+        } else if (statLine.isFor(scorer)) {
+            statLine.addGoal();
+        }
     }
 }

@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class Block extends GameEvent {
     private Team team;
     private Player defender;
@@ -7,12 +9,9 @@ public class Block extends GameEvent {
         this.defender = defender;
     }
 
-    public Player getDefender() {
-        return defender;
-    }
-
-    public Team getTeam() {
-        return team;
+    @Override
+    List<Player> getInvolvedPlayers() {
+        return List.of(defender);
     }
 
     @Override

@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class Turnover extends GameEvent {
     private Team team;
     private Player player;
@@ -7,12 +9,9 @@ public class Turnover extends GameEvent {
         this.player = player;
     }
 
-    public Team getTeam() {
-        return team;
-    }
-
-    public Player getPlayer() {
-        return player;
+    @Override
+    List<Player> getInvolvedPlayers() {
+        return List.of(this.player);
     }
 
     @Override
