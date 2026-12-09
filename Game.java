@@ -6,6 +6,7 @@ public class Game {
     private Team home;
     private Team away;
     private int targetScore;
+    
 
     public Game(LocalDateTime date, String location, Team home, Team away, int targetScore) {
         if (targetScore <= 0) throw new IllegalArgumentException("Target score must be greater than 0");
