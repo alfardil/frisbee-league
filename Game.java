@@ -9,6 +9,7 @@ public class Game {
     private int targetScore;
 
     private GameStatus gameStatus;
+    private boolean isManualEnd = false;
 
     private ArrayList<GameEvent> gameEvents;
     private ArrayList<GameObserver> observers;
@@ -96,6 +97,11 @@ public class Game {
         loser.addLoss(this);
 
         this.gameStatus = GameStatus.FINAL;
+
+        if (getScore(winner) != targetScore) {
+            isManualEnd = true;
+        }
+
         this.updateGameState();
     }
 
@@ -121,6 +127,7 @@ public class Game {
 
     private void undoWin() {
         this.gameStatus = GameStatus.IN_PROGRESS;
+        this.isManualEnd = false;
         clearResult();
     }
 
@@ -152,21 +159,38 @@ public class Game {
     public GameEvent replaceEvent(int index, GameEvent event) {
         if (this.gameEvents.isEmpty()) return null;
         if (index < 0 || index >= this.gameEvents.size()) 
-            throw new IndexOutOfBoundsException("Index " + index + " exceeds number of events: " + this.gameEvents.size());
+            throw new IndexOutOfBoundsException("Index " + index + " out of bounds for size: " + this.gameEvents.size());
 
         GameEvent prevEvent = this.gameEvents.set(index, event);
 
-        if (getScore(home) > targetScore || getScore(away) > targetScore) {
+        int homeScore = getScore(home);
+        int awayScore = getScore(away);
+
+        if (homeScore > targetScore || awayScore > targetScore || (homeScore == targetScore && awayScore == targetScore)) {
             this.gameEvents.set(index, prevEvent);
             throw new IllegalStateException("Replacement would exceed target score of " + targetScore);
         }
 
+        boolean wasManualEnd = this.isManualEnd;
         clearResult();
+
         this.gameStatus = GameStatus.IN_PROGRESS;
-        if (hasWinner() && getScore(home) != getScore(away)) {
-            endGame();
+        this.isManualEnd = false;
+
+        if (isManualEnd) {
+            Team winner = getScore(home) > getScore(away) ? home : away;
+            Team loser = winner.equals(home) ? away : home;
+
+            winner.addWin(this);
+            loser.addLoss(this);
         } else {
-            updateGameState();
+            
+    
+            if (hasWinner()) {
+                endGame();
+            } else {
+                updateGameState();
+            }
         }
 
         return prevEvent;
