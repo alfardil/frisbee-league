@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -22,6 +23,12 @@ public class League {
     public ArrayList<Game> getLosses(Team team) {
         return team.getLosses().stream().sorted(Comparator.comparing(Game::getDate).reversed())
                                         .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public List<Team> getStandings() {
+        return this.teams.stream().sorted(Comparator.comparing(Team::getWinCount).reversed())
+                                  .sorted(Comparator.comparing(Team::getPointDiff).reversed())
+                                  .toList();
     }
 
     public League getLeague() {

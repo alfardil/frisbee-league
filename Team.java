@@ -19,6 +19,11 @@ public class Team {
         return wins;
     }
 
+    // for comparator key
+    public int getWinCount() {
+        return wins.size();
+    }
+
     public ArrayList<Game> getLosses() {
         return losses;
     }
@@ -30,7 +35,24 @@ public class Team {
     public void addLoss(Game game) {
         losses.add(game);
     }
-    
+
+
+    public int getPointDiff() {
+        ArrayList<Game> allGames = new ArrayList<Game>(wins);
+        allGames.addAll(losses);
+
+        return allGames.stream().mapToInt(game -> {
+            Team myTeam = game.getHome(), other = game.getAway();
+
+            if (other.equals(this)) {
+                myTeam = other;
+                other = game.getHome();
+            }
+
+            return game.getScore(myTeam) - game.getScore(other);
+        }).sum();
+    }
+
     public String getName() {
         return name;
     }

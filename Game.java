@@ -78,7 +78,13 @@ public class Game {
         
         gameEvents.add(event);
 
-        if (getScore(home) == targetScore || getScore(away) == targetScore) {
+        if (getScore(home) == targetScore) {
+            home.addWin(this);
+            away.addLoss(this);
+            endGame();
+        } else if (getScore(away) == targetScore) {
+            away.addWin(this);
+            home.addLoss(this);
             endGame();
         }
     }
