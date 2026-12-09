@@ -8,8 +8,8 @@ import java.util.stream.Collectors;
 
 public class League {
     private static League league;
-    private static ArrayList<Team> teams;
-    private static ArrayList<Game> games;
+    private ArrayList<Team> teams;
+    private ArrayList<Game> games;
 
     private League() {
         teams = new ArrayList<Team>();
@@ -123,7 +123,7 @@ public class League {
     }
 
     // maps each game the player appeared in to their StatLine.
-    Map<Game, StatLine> getGameByGameStats(Team team, Player player) {
+    public Map<Game, StatLine> getGameByGameStats(Team team, Player player) {
         if (!playerIsInTeam(team, player)) return null;
 
         HashMap<Game, StatLine> map = new HashMap<Game, StatLine>();

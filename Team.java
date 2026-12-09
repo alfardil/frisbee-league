@@ -11,7 +11,7 @@ public class Team {
     public Team(String name) {
         this.players = new ArrayList<Player>(MAX_PLAYERS_PER_TEAM);
 
-        if (name.length() == 0) throw new IllegalArgumentException("Name cannot be empty.");
+        if (name.isBlank()) throw new IllegalArgumentException("Name cannot be empty.");
         this.name = name;
     }
 
@@ -60,7 +60,7 @@ public class Team {
     }
 
     public void setName(String name) {
-        if (name.length() == 0) throw new IllegalArgumentException("Name cannot be empty.");
+        if (name.isBlank()) throw new IllegalArgumentException("Name cannot be empty.");
         this.name = name;
     }
 

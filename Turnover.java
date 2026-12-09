@@ -4,7 +4,7 @@ public class Turnover extends GameEvent {
     private Team team;
     private Player player;
 
-    Turnover(Team team, Player player) {
+    public Turnover(Team team, Player player) {
         this.team = team;
         this.player = player;
     }

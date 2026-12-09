@@ -14,6 +14,26 @@ public class StatLine {
         this.blocks = 0;
         this.turnovers = 0;
     }
+
+    public int getAssists() {
+        return assists;
+    }
+
+    public int getBlocks() {
+        return blocks;
+    }
+    
+    public int getGoals() {
+        return goals;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public int getTurnovers() {
+        return turnovers;
+    }
     
     public int addGoal() {
         return ++this.goals;

@@ -44,6 +44,14 @@ public class Game {
         return away;
     }
 
+    public GameStatus getGameStatus() {
+        return gameStatus;
+    }
+
+    public int getTargetScore() {
+        return targetScore;
+    }
+
     public ArrayList<GameEvent> getGameEvents() {
         return gameEvents;
     }
@@ -78,22 +86,21 @@ public class Game {
     }
 
     public void endGame() {
+        if (gameStatus == GameStatus.FINAL) return;
+        if (getScore(home) == getScore(away)) throw new IllegalStateException("Game cannot end on a tie");
+
+        Team winner = getScore(home) > getScore(away) ? home : away;
+        Team loser = winner.equals(home) ? away : home;
+
+        winner.addWin(this);
+        loser.addLoss(this);
+
         this.gameStatus = GameStatus.FINAL;
         this.updateGameState();
     }
 
     private boolean hasWinner() {
-        if (getScore(home) == targetScore) {
-            home.addWin(this);
-            away.addLoss(this);
-            return true;
-        } else if (getScore(away) == targetScore) {
-            away.addWin(this);
-            home.addLoss(this);
-            return true;
-        } 
-
-        return false;
+        return getScore(home) == targetScore || getScore(away) == targetScore;
     }
 
     public void recordEvent(GameEvent event) {
@@ -112,37 +119,69 @@ public class Game {
         }
     }
 
+    private void undoWin() {
+        this.gameStatus = GameStatus.IN_PROGRESS;
+        clearResult();
+    }
+
     public GameEvent undoLastEvent() {
         if (this.gameEvents.isEmpty()) return null;
 
         if (this.gameStatus == GameStatus.FINAL) {
-            this.gameStatus = GameStatus.IN_PROGRESS;
-            Team winner = getScore(home) == targetScore ? home : away;
-            Team loser = winner.equals(home) ? away : home;
-
-            winner.getWins().removeLast();
-            loser.getLosses().removeLast();
+            undoWin();
         }
 
         GameEvent reversedEvent = this.gameEvents.removeLast();
-        this.updateGameState();
 
-        return reversedEvent;
-    }
-
-    public GameEvent replaceEvent(int index, GameEvent event) {
-        if (this.gameEvents.isEmpty()) return null;
-        if (index > this.gameEvents.size()) 
-            throw new IndexOutOfBoundsException("Index " + index + " exceeds number of events: " + this.gameEvents.size());
-
-        GameEvent prevEvent = this.gameEvents.set(index, event);
-        
         if (hasWinner()) {
             endGame();
         } else {
             this.updateGameState();
         }
 
+        return reversedEvent;
+    }
+
+    private void clearResult() {
+        home.getWins().remove(this);
+        home.getLosses().remove(this);
+        away.getWins().remove(this);
+        away.getLosses().remove(this);
+    }
+
+    public GameEvent replaceEvent(int index, GameEvent event) {
+        if (this.gameEvents.isEmpty()) return null;
+        if (index < 0 || index >= this.gameEvents.size()) 
+            throw new IndexOutOfBoundsException("Index " + index + " exceeds number of events: " + this.gameEvents.size());
+
+        GameEvent prevEvent = this.gameEvents.set(index, event);
+
+        if (getScore(home) > targetScore || getScore(away) > targetScore) {
+            this.gameEvents.set(index, prevEvent);
+            throw new IllegalStateException("Replacement would exceed target score of " + targetScore);
+        }
+
+        clearResult();
+        this.gameStatus = GameStatus.IN_PROGRESS;
+        if (hasWinner() && getScore(home) != getScore(away)) {
+            endGame();
+        } else {
+            updateGameState();
+        }
+
         return prevEvent;
+    }
+
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+
+        if (obj.getClass() != this.getClass()) return false;
+        
+        final Game other = (Game) obj;
+
+        return this.home.equals(other.home) && 
+               this.away.equals(other.away) && 
+               this.location.equalsIgnoreCase(other.location) &&
+               this.date.equals(other.getDate());
     }
 }
