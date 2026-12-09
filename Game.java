@@ -69,7 +69,12 @@ public class Game {
     }
 
     public boolean isHalftime() {
-        return getScore(home) > targetScore / 2 || getScore(away) > targetScore / 2;
+        if (targetScore % 2 == 0) {
+            return getScore(home) >= targetScore / 2 || getScore(away) >= targetScore / 2;
+        } else {
+            return getScore(home) > targetScore / 2 || getScore(away) > targetScore / 2;
+
+        }
     }
 
     public void endGame() {
@@ -77,28 +82,49 @@ public class Game {
         this.updateGameState();
     }
 
-    public void recordEvent(GameEvent event) {
-        if (this.gameStatus == GameStatus.SCHEDULED) this.gameStatus = GameStatus.IN_PROGRESS;
-        
-        gameEvents.add(event);
-
+    private boolean hasWinner() {
         if (getScore(home) == targetScore) {
             home.addWin(this);
             away.addLoss(this);
-            endGame();
+            return true;
         } else if (getScore(away) == targetScore) {
             away.addWin(this);
             home.addLoss(this);
+            return true;
+        } 
+
+        return false;
+    }
+
+    public void recordEvent(GameEvent event) {
+        if (this.gameStatus == GameStatus.SCHEDULED) {
+            this.gameStatus = GameStatus.IN_PROGRESS;
+        } else if (this.gameStatus == GameStatus.FINAL) {
+            return;
+        }
+        
+        gameEvents.add(event);
+
+        if (hasWinner()) {
             endGame();
+        } else {
+            this.updateGameState();
         }
     }
 
     public GameEvent undoLastEvent() {
         if (this.gameEvents.isEmpty()) return null;
 
-        if (this.gameStatus == GameStatus.FINAL) this.gameStatus = GameStatus.IN_PROGRESS;
-        GameEvent reversedEvent = this.gameEvents.removeLast();
+        if (this.gameStatus == GameStatus.FINAL) {
+            this.gameStatus = GameStatus.IN_PROGRESS;
+            Team winner = getScore(home) == targetScore ? home : away;
+            Team loser = winner.equals(home) ? away : home;
 
+            winner.getWins().removeLast();
+            loser.getLosses().removeLast();
+        }
+
+        GameEvent reversedEvent = this.gameEvents.removeLast();
         this.updateGameState();
 
         return reversedEvent;
@@ -111,7 +137,11 @@ public class Game {
 
         GameEvent prevEvent = this.gameEvents.set(index, event);
         
-        this.updateGameState();
+        if (hasWinner()) {
+            endGame();
+        } else {
+            this.updateGameState();
+        }
 
         return prevEvent;
     }
