@@ -7,13 +7,13 @@ import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public class League {
-    private League league;
-    private ArrayList<Team> teams;
-    private ArrayList<Game> games;
+    private static League league;
+    private static ArrayList<Team> teams;
+    private static ArrayList<Game> games;
 
     private League() {
-        this.teams = new ArrayList<Team>();
-        this.games = new ArrayList<Game>();
+        teams = new ArrayList<Team>();
+        games = new ArrayList<Game>();
     }
 
     public ArrayList<Game> getWins(Team team) {
@@ -27,24 +27,55 @@ public class League {
     }
 
     public List<Team> getStandings() {
-        return this.teams.stream().sorted(Comparator.comparing(Team::getWinCount).reversed())
-                                  .sorted(Comparator.comparing(Team::getPointDiff).reversed())
-                                  .toList();
+        ArrayList<Team> teamsByWin = (ArrayList<Team>) teams.stream().sorted(Comparator.comparing(Team::getWinCount).reversed()).collect(Collectors.toCollection(ArrayList::new));
+
+        int tieIdxStart = 0;
+
+        ArrayList<Integer[]> tieRanges = new ArrayList<Integer[]>();
+
+        // edge cases: [5, 3, 3], [5, 5, 4, 4], [5, 5, 4, 3, 3]
+        for (int tieIdxEnd = 1; tieIdxEnd < teamsByWin.size(); ) {
+            if (teamsByWin.get(tieIdxStart).getWinCount() == teamsByWin.get(tieIdxEnd).getWinCount()) {
+                tieIdxEnd++;
+                continue;
+            }
+
+            if (tieIdxEnd - tieIdxStart > 1) {
+                tieRanges.add(new Integer[] { tieIdxStart, tieIdxEnd });
+            }
+
+            tieIdxStart = tieIdxEnd;
+            tieIdxEnd = tieIdxStart + 1;
+        }
+
+        // if tie group reaches end of list:
+        if (teamsByWin.size() - tieIdxStart > 1) {
+            tieRanges.add(new Integer[] { tieIdxStart, teamsByWin.size() });
+        }
+
+        for (Integer[] range : tieRanges) {
+            int start = range[0];
+            int end = range[1];
+
+            teamsByWin.subList(start, end).sort(Comparator.comparing(Team::getPointDiff).reversed());
+        }
+
+        return teamsByWin;
     }
 
-    public League getLeague() {
+    public static League getLeague() {
         if (league == null) {
-            this.league = new League();
+            league = new League();
         }
 
         return league;
     }
 
     public Team createTeam(String name) {
-        Team team = new Team(name);
-
         boolean hasDuplicateTeam = teams.stream().anyMatch(t -> t.getName().equalsIgnoreCase(name));
         if (hasDuplicateTeam) throw new IllegalArgumentException("Team already exists");
+
+        Team team = new Team(name);
         teams.add(team);
 
         return team;
