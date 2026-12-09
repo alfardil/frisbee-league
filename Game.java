@@ -58,12 +58,14 @@ public class Game {
         return observers.remove(o);
     }
 
-    public int getScore() {
-        return (int) this.gameEvents.stream().filter(event -> event instanceof PointScored).count();
+    public int getScore(Team team) {
+        return (int) this.gameEvents.stream()
+                         .filter(event -> event instanceof PointScored && event.getTeam().equals(team))
+                         .count();
     }
 
     public boolean isHalftime() {
-        return getScore() > targetScore / 2;
+        return getScore(home) > targetScore / 2 || getScore(away) > targetScore / 2;
     }
 
     public void endGame() {
@@ -76,7 +78,7 @@ public class Game {
         
         gameEvents.add(event);
 
-        if (getScore() == targetScore) {
+        if (getScore(home) == targetScore || getScore(away) == targetScore) {
             endGame();
         }
     }

@@ -4,12 +4,31 @@ public class Team {
     private ArrayList<Player> players;
     private String name;
     private final int MAX_PLAYERS_PER_TEAM = 20;
+
+    private ArrayList<Game> wins = new ArrayList<Game>();
+    private ArrayList<Game> losses = new ArrayList<Game>();
     
     public Team(String name) {
         this.players = new ArrayList<Player>(MAX_PLAYERS_PER_TEAM);
 
         if (name.length() == 0) throw new IllegalArgumentException("Name cannot be empty.");
         this.name = name;
+    }
+
+    public ArrayList<Game> getWins() {
+        return wins;
+    }
+
+    public ArrayList<Game> getLosses() {
+        return losses;
+    }
+
+    public void addWin(Game game) {
+        wins.add(game);
+    }
+
+    public void addLoss(Game game) {
+        losses.add(game);
     }
     
     public String getName() {

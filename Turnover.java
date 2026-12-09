@@ -10,12 +10,17 @@ public class Turnover extends GameEvent {
     }
 
     @Override
-    List<Player> getInvolvedPlayers() {
+    public Team getTeam() {
+        return this.team;
+    }
+
+    @Override
+    public List<Player> getInvolvedPlayers() {
         return List.of(this.player);
     }
 
     @Override
-    void applyTo(StatLine statLine) {
+    public void applyTo(StatLine statLine) {
         statLine.addTurnover();
     }
 }

@@ -14,6 +14,16 @@ public class League {
         this.games = new ArrayList<Game>();
     }
 
+    public ArrayList<Game> getWins(Team team) {
+        return team.getWins().stream().sorted(Comparator.comparing(Game::getDate).reversed())
+                                      .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Game> getLosses(Team team) {
+        return team.getLosses().stream().sorted(Comparator.comparing(Game::getDate).reversed())
+                                        .collect(Collectors.toCollection(ArrayList::new));
+    }
+
     public League getLeague() {
         if (league == null) {
             this.league = new League();

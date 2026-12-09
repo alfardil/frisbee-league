@@ -13,12 +13,17 @@ public class PointScored extends GameEvent {
     }
 
     @Override
-    List<Player> getInvolvedPlayers() {
+    public Team getTeam() {
+        return this.team;
+    }
+
+    @Override
+    public List<Player> getInvolvedPlayers() {
         return List.of(scorer, assister);
     }
 
     @Override
-    void applyTo(StatLine statLine) {
+    public void applyTo(StatLine statLine) {
         if (statLine.isFor(assister)) {
             statLine.addAssist();
         } else if (statLine.isFor(scorer)) {
