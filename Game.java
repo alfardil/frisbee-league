@@ -9,7 +9,6 @@ public class Game {
     private int targetScore;
 
     private GameStatus gameStatus;
-    private int score;
 
     private ArrayList<GameEvent> gameEvents;
     private ArrayList<GameObserver> observers;
@@ -24,10 +23,25 @@ public class Game {
         this.targetScore = targetScore;
 
         this.gameStatus = GameStatus.SCHEDULED;
-        this.score = 0;
 
         gameEvents = new ArrayList<GameEvent>();
         observers = new ArrayList<GameObserver>();
+    }
+
+    public LocalDateTime getDate() {
+        return date;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public Team getHome() {
+        return home;
+    }
+
+    public Team getAway() {
+        return away;
     }
 
     public void updateGameState() {
@@ -44,12 +58,12 @@ public class Game {
         return observers.remove(o);
     }
 
-    public int getBoxScore() {
-        return score;
+    public int getScore() {
+        return (int) this.gameEvents.stream().filter(event -> event instanceof PointScored).count();
     }
 
     public boolean isHalftime() {
-        return score > targetScore / 2;
+        return getScore() > targetScore / 2;
     }
 
     public void endGame() {
@@ -62,7 +76,7 @@ public class Game {
         
         gameEvents.add(event);
 
-        if (getBoxScore() == targetScore) {
+        if (getScore() == targetScore) {
             endGame();
         }
     }
