@@ -4,6 +4,7 @@ public class PointScored extends GameEvent {
     private Player assister;
     
     public PointScored(Team team, Player scorer, Player assister) {
+        if (scorer.equals(assister)) throw new IllegalArgumentException("Scorer and Assister cannot be the same person. Provided: " + scorer.getName());
         this.team = team;
         this.scorer = scorer;
         this.assister = assister;
@@ -23,6 +24,7 @@ public class PointScored extends GameEvent {
 
     @Override
     void applyTo(StatLine statLine) {
-        statLine.addTurnover();
+        statLine.addGoal();
+        statLine.addAssist();
     }
 }

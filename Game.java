@@ -1,4 +1,5 @@
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 public class Game {
     private LocalDateTime date;
@@ -6,7 +7,12 @@ public class Game {
     private Team home;
     private Team away;
     private int targetScore;
-    
+
+    private GameStatus gameStatus;
+    private int score;
+
+    private ArrayList<GameEvent> gameEvents;
+    private ArrayList<GameObserver> observers;
 
     public Game(LocalDateTime date, String location, Team home, Team away, int targetScore) {
         if (targetScore <= 0) throw new IllegalArgumentException("Target score must be greater than 0");
@@ -16,5 +22,71 @@ public class Game {
         this.home = home;
         this.away = away;
         this.targetScore = targetScore;
+
+        this.gameStatus = GameStatus.SCHEDULED;
+        this.score = 0;
+
+        gameEvents = new ArrayList<GameEvent>();
+        observers = new ArrayList<GameObserver>();
+    }
+
+    public void updateGameState() {
+        for (GameObserver o : observers) {
+            o.update(this);
+        }
+    }
+
+    public void addObserver(GameObserver o) {
+        observers.add(o);
+    }
+
+    public boolean removeObserver(GameObserver o) {
+        return observers.remove(o);
+    }
+
+    public int getBoxScore() {
+        return score;
+    }
+
+    public boolean isHalftime() {
+        return score > targetScore / 2;
+    }
+
+    public void endGame() {
+        this.gameStatus = GameStatus.FINAL;
+        this.updateGameState();
+    }
+
+    public void recordEvent(GameEvent event) {
+        if (this.gameStatus == GameStatus.SCHEDULED) this.gameStatus = GameStatus.IN_PROGRESS;
+        
+        gameEvents.add(event);
+
+        if (getBoxScore() == targetScore) {
+            endGame();
+        }
+    }
+
+    public GameEvent undoLastEvent() {
+        if (this.gameEvents.isEmpty()) return null;
+
+        if (this.gameStatus == GameStatus.FINAL) this.gameStatus = GameStatus.IN_PROGRESS;
+        GameEvent reversedEvent = this.gameEvents.removeLast();
+
+        this.updateGameState();
+
+        return reversedEvent;
+    }
+
+    public GameEvent replaceEvent(int index, GameEvent event) {
+        if (this.gameEvents.isEmpty()) return null;
+        if (index > this.gameEvents.size()) 
+            throw new IndexOutOfBoundsException("Index " + index + " exceeds number of events: " + this.gameEvents.size());
+
+        GameEvent prevEvent = this.gameEvents.set(index, event);
+        
+        this.updateGameState();
+
+        return prevEvent;
     }
 }
