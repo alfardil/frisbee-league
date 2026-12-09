@@ -1,5 +1,7 @@
 import java.util.ArrayList;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 
 public class League {
     private League league;
@@ -42,9 +44,9 @@ public class League {
         return createGame(date, location, home, away, 15);
     }
 
-    // TODO: add sort by date
     public ArrayList<Game> getGames() {
-        return games;
+        return games.stream().sorted(Comparator.comparing(Game::getDate).reversed())
+                             .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public ArrayList<Team> getTeams() {
