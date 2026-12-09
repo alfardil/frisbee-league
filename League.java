@@ -12,7 +12,6 @@ public class League {
     private ArrayList<Game> games;
 
     private League() {
-        league = new League();
         this.teams = new ArrayList<Team>();
         this.games = new ArrayList<Game>();
     }

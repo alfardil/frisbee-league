@@ -60,15 +60,19 @@ public class Team {
     }
 
     public void setName(String name) {
+        if (name.length() == 0) throw new IllegalArgumentException("Name cannot be empty.");
         this.name = name;
     }
 
-    private boolean hasDuplicateJerseyNumber(int jerseyNumber) {
-        return players.stream().anyMatch(player -> player.getJerseyNumber() == jerseyNumber);
+    private boolean hasJersey(Player player, int jerseyNumber) {
+        return players.stream().anyMatch(candidate -> !candidate.equals(player) && candidate.getJerseyNumber() == jerseyNumber);
     }
 
     public Player addPlayer(String name, int jerseyNumber) {
-        if (hasDuplicateJerseyNumber(jerseyNumber)) throw new IllegalArgumentException("Duplicate jersey number not allowed. Provided: " + jerseyNumber);
+        if (players.stream().anyMatch(player -> player.getJerseyNumber() == jerseyNumber)) 
+            throw new IllegalArgumentException("Duplicate jersey number not allowed. Provided: " + jerseyNumber);
+        if (players.size() == MAX_PLAYERS_PER_TEAM) 
+            throw new IllegalStateException("Max number of players in a team reached: " + MAX_PLAYERS_PER_TEAM);
 
         Player player = new Player(name, jerseyNumber);
         players.add(player);
@@ -76,7 +80,7 @@ public class Team {
     }
 
     public void editPlayer(Player player, int jerseyNumber) {
-        if (hasDuplicateJerseyNumber(jerseyNumber)) throw new IllegalArgumentException("Duplicate jersey number not allowed. Provided: " + jerseyNumber);
+        if (hasJersey(player, jerseyNumber)) throw new IllegalArgumentException("Duplicate jersey number not allowed. Provided: " + jerseyNumber);
 
         player.setJerseyNumber(jerseyNumber);
     }
@@ -86,8 +90,16 @@ public class Team {
     }
 
     public void editPlayer(Player player, String name, int jerseyNumber) {
-        editPlayer(player, name);
-        editPlayer(player, jerseyNumber);
+        String oldName = player.getName();
+
+        // if editing Jersey throws an error, don't go thru with the name change
+        try {
+            editPlayer(player, name);
+            editPlayer(player, jerseyNumber);
+        } catch(Exception e) {
+            player.setName(oldName);
+            throw e;
+        }
     }
 
     public boolean removePlayer(Player player) {
